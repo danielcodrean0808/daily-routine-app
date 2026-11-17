@@ -192,7 +192,9 @@ struct Budget: Identifiable, Codable {
     var category: FinanceEntry.FinanceCategory
     var limit: Double
     var spent: Double = 0
-    var month: Date // tracks which month
+    /// The first moment of the month this budget covers, so two budgets for
+    /// the same month compare equal regardless of the time they were created.
+    var month: Date
     
     var remaining: Double {
         max(0, limit - spent)
@@ -211,6 +213,10 @@ struct Budget: Identifiable, Codable {
         self.id = UUID()
         self.category = category
         self.limit = limit
-        self.month = Date()
+        self.month = Self.startOfMonth(for: Date())
+    }
+    
+    static func startOfMonth(for date: Date) -> Date {
+        Calendar.current.dateInterval(of: .month, for: date)?.start ?? date
     }
 }
