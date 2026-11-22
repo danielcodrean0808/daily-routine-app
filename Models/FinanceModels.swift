@@ -68,9 +68,14 @@ struct HolidayPot: Identifiable, Codable {
     var tripDate: Date
     var notes: String?
     
+    /// Whole calendar days from today to the trip day. Counting from the start
+    /// of each day means a trip tomorrow is 1 day away at any time of day,
+    /// instead of 0 once the current time passes the time stored in tripDate.
     var daysUntilTrip: Int {
         let calendar = Calendar.current
-        let days = calendar.dateComponents([.day], from: Date(), to: tripDate).day ?? 0
+        let today = calendar.startOfDay(for: Date())
+        let tripDay = calendar.startOfDay(for: tripDate)
+        let days = calendar.dateComponents([.day], from: today, to: tripDay).day ?? 0
         return max(0, days)
     }
     
@@ -153,9 +158,13 @@ struct TargetGoal: Identifiable, Codable {
         max(0, targetAmount - currentAmount)
     }
     
+    /// Whole calendar days from today to the target day, counted from the
+    /// start of each day so the result does not depend on the time of day.
     var daysRemaining: Int {
         let calendar = Calendar.current
-        let days = calendar.dateComponents([.day], from: Date(), to: targetDate).day ?? 0
+        let today = calendar.startOfDay(for: Date())
+        let targetDay = calendar.startOfDay(for: targetDate)
+        let days = calendar.dateComponents([.day], from: today, to: targetDay).day ?? 0
         return max(0, days)
     }
     
