@@ -13,6 +13,18 @@ struct GoalsView: View {
         return dbService.goals
     }
     
+    /// Higher number means more important. Sorting by the raw string instead
+    /// would be alphabetical ("medium" > "low" > "high" > "critical"), which
+    /// put critical goals at the bottom of the list.
+    static func priorityRank(_ priority: LifeGoal.Priority) -> Int {
+        switch priority {
+        case .critical: return 3
+        case .high: return 2
+        case .medium: return 1
+        case .low: return 0
+        }
+    }
+    
     var body: some View {
         NavigationStack {
             ZStack {
@@ -74,7 +86,7 @@ struct GoalsView: View {
                         
                         // Goals list
                         List {
-                            ForEach(filteredGoals.sorted { $0.priority.rawValue > $1.priority.rawValue }) { goal in
+                            ForEach(filteredGoals.sorted { Self.priorityRank($0.priority) > Self.priorityRank($1.priority) }) { goal in
                                 GoalRow(goal: goal)
                                     .contentShape(Rectangle())
                                     .onTapGesture {
