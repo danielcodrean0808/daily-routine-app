@@ -128,6 +128,18 @@ struct GoalsView: View {
 struct GoalRow: View {
     let goal: LifeGoal
     
+    /// Whole calendar days from today to the target day, or nil when the goal
+    /// has no target date. targetDate is optional, so it is unwrapped before
+    /// comparing, and counting from the start of each day means a goal due
+    /// tomorrow shows 1d at any time of day instead of 0d.
+    static func daysLeft(until targetDate: Date?, from now: Date = Date()) -> Int? {
+        guard let targetDate else { return nil }
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: now)
+        let targetDay = calendar.startOfDay(for: targetDate)
+        return calendar.dateComponents([.day], from: today, to: targetDay).day
+    }
+    
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
@@ -162,8 +174,8 @@ struct GoalRow: View {
                 CircularProgressView(progress: goal.progress)
                     .frame(width: 50, height: 50)
                 
-                if goal.targetDate > Date() {
-                    Text("\(Calendar.current.dateComponents([.day], from: Date(), to: goal.targetDate).day ?? 0)d")
+                if let days = Self.daysLeft(until: goal.targetDate), days > 0 {
+                    Text("\(days)d")
                         .font(.caption2)
                         .foregroundColor(.gray)
                 }
