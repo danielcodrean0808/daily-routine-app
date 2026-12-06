@@ -327,6 +327,18 @@ struct EditLifeGoalView: View {
     }
 }
 
+/// Lets an optional value be edited by controls that need a non-optional
+/// binding, such as TextField and DatePicker. SwiftUI has no built in ??
+/// for Binding, so without this the description field and target date
+/// pickers above do not compile. Reading nil gives the default value, and
+/// editing stores the new value back into the optional.
+func ?? <T>(lhs: Binding<T?>, rhs: T) -> Binding<T> {
+    Binding(
+        get: { lhs.wrappedValue ?? rhs },
+        set: { lhs.wrappedValue = $0 }
+    )
+}
+
 #Preview {
     GoalsView()
         .environmentObject(DatabaseService.shared)
