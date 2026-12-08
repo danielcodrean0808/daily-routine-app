@@ -217,6 +217,12 @@ struct AddLifeGoalView: View {
     @State var priority: LifeGoal.Priority = .medium
     @State var targetDate: Date? = nil
     
+    /// The title without spaces or new lines at either end, so a title of
+    /// only spaces counts as empty and cannot be saved as a blank goal.
+    var trimmedTitle: String {
+        title.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    
     var body: some View {
         NavigationStack {
             Form {
@@ -253,13 +259,14 @@ struct AddLifeGoalView: View {
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Save") {
-                        var goal = LifeGoal(title: title, category: category, priority: priority)
-                        goal.description = description.isEmpty ? nil : description
+                        var goal = LifeGoal(title: trimmedTitle, category: category, priority: priority)
+                        let trimmedDescription = description.trimmingCharacters(in: .whitespacesAndNewlines)
+                        goal.description = trimmedDescription.isEmpty ? nil : trimmedDescription
                         goal.targetDate = targetDate
                         dbService.addGoal(goal)
                         dismiss()
                     }
-                    .disabled(title.isEmpty)
+                    .disabled(trimmedTitle.isEmpty)
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
