@@ -322,9 +322,18 @@ struct EditLifeGoalView: View {
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Save") {
-                        dbService.updateGoal(goal)
+                        // Match the Add Goal form: trim the title and description,
+                        // so editing cannot save a blank title or leave stray spaces.
+                        var updated = goal
+                        updated.title = goal.title.trimmingCharacters(in: .whitespacesAndNewlines)
+                        if let description = goal.description {
+                            let trimmed = description.trimmingCharacters(in: .whitespacesAndNewlines)
+                            updated.description = trimmed.isEmpty ? nil : trimmed
+                        }
+                        dbService.updateGoal(updated)
                         dismiss()
                     }
+                    .disabled(goal.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
