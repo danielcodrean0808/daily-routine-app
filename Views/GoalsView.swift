@@ -312,6 +312,13 @@ struct EditLifeGoalView: View {
                 }
                 
                 Section("Timeline") {
+                    // Same toggle as the Add Goal form, so a goal saved without
+                    // a target date can get one later, and a date can be removed.
+                    Toggle("Set target date?", isOn: Binding(
+                        get: { goal.targetDate != nil },
+                        set: { if $0 { goal.targetDate = goal.targetDate ?? Date() } else { goal.targetDate = nil } }
+                    ))
+
                     if goal.targetDate != nil {
                         DatePicker("Target Date", selection: $goal.targetDate ?? Date(), displayedComponents: .date)
                     }
